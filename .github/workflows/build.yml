@@ -1,0 +1,24 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip autocartplus.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.12
+      - run: gradle build || (sleep 60 && gradle build) || (sleep 120 && gradle build)
+        working-directory: autocartplus
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autocartplus-jar
+          path: autocartplus/build/libs/*.jar
